@@ -3,7 +3,6 @@
 namespace Spatie\Tags\Test;
 
 use PHPUnit\Framework\Attributes\Test;
-use Spatie\Tags\Test\TestCase;
 use Spatie\Tags\Test\TestClasses\TestCustomTagModel;
 
 class CustomTranslatableAttrsTest extends TestCase

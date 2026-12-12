@@ -4,7 +4,6 @@ namespace Spatie\Tags\Test;
 
 use PHPUnit\Framework\Attributes\Test;
 use Spatie\Tags\Tag;
-use Spatie\Tags\Test\TestCase;
 
 class TagTest extends TestCase
 {
