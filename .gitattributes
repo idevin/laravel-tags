@@ -1,11 +1,13 @@
 # Path-based git attributes
 # https://www.kernel.org/pub/software/scm/git/docs/gitattributes.html
 
-# Ignore all test and documentation with "export-ignore".
+# Keep the installable package lean: exclude tests, docs tooling, the demo admin app and ops files.
 /.gitattributes     export-ignore
 /.gitignore         export-ignore
-/.travis.yml        export-ignore
+/.github            export-ignore
 /phpunit.xml.dist   export-ignore
-/.scrutinizer.yml   export-ignore
 /tests              export-ignore
+/admin              export-ignore
+/deploy             export-ignore
+/scripts            export-ignore
 /.env               export-ignore

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the @APP_NAME@ Laravel scheduler every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=1s
+Persistent=true
+Unit=@APP_NAME@-scheduler.service
+
+[Install]
+WantedBy=timers.target
