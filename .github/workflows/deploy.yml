@@ -1,0 +1,82 @@
+name: deploy
+
+on:
+    push:
+        branches: [main]
+        paths: ['admin/**', 'src/**', 'database/**', 'config/**', 'composer.json', 'deploy/**']
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: deploy-production
+    cancel-in-progress: false
+
+jobs:
+    test:
+        uses: ./.github/workflows/admin-app.yml
+
+    deploy:
+        name: Deploy over SSH
+        needs: test
+        runs-on: ubuntu-latest
+        environment: production
+        env:
+            DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+            DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+            DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+            DEPLOY_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+            DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+            DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        steps:
+            - name: Check deploy configuration
+              id: config
+              run: |
+                  missing=""
+                  for name in DEPLOY_HOST DEPLOY_USER DEPLOY_PATH DEPLOY_SSH_KEY; do
+                      if [ -z "${!name}" ]; then missing="$missing $name"; fi
+                  done
+                  if [ -n "$missing" ]; then
+                      echo "::notice title=Deploy skipped::Missing repository secrets:$missing. Add them under Settings > Secrets and variables > Actions to enable deployment."
+                      echo "enabled=false" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "enabled=true" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - uses: actions/checkout@v4
+              if: steps.config.outputs.enabled == 'true'
+
+            - uses: actions/download-artifact@v4
+              if: steps.config.outputs.enabled == 'true'
+              with:
+                  name: admin-build
+                  path: admin/public/build
+
+            - name: Configure SSH
+              if: steps.config.outputs.enabled == 'true'
+              run: |
+                  install -m 700 -d ~/.ssh
+                  printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+                  chmod 600 ~/.ssh/deploy_key
+                  if [ -n "$DEPLOY_KNOWN_HOSTS" ]; then
+                      printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+                  else
+                      ssh-keyscan -p "$DEPLOY_PORT" -H "$DEPLOY_HOST" > ~/.ssh/known_hosts
+                  fi
+                  chmod 600 ~/.ssh/known_hosts
+
+            - name: Upload release
+              if: steps.config.outputs.enabled == 'true'
+              run: |
+                  rsync -az --delete \
+                      -e "ssh -i ~/.ssh/deploy_key -p $DEPLOY_PORT" \
+                      --exclude '.git/' --exclude 'vendor/' --exclude 'admin/vendor/' --exclude 'admin/node_modules/' \
+                      --exclude 'admin/.env' --exclude 'admin/storage/' --exclude 'admin/database/*.sqlite' \
+                      ./ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+
+            - name: Run remote deploy script
+              if: steps.config.outputs.enabled == 'true'
+              run: |
+                  ssh -i ~/.ssh/deploy_key -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
+                      "APP_DIR='$DEPLOY_PATH' bash '$DEPLOY_PATH/deploy/scripts/deploy.sh'"
