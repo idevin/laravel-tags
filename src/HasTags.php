@@ -48,11 +48,17 @@ trait HasTags
     {
         $locale = ! is_null($locale) ? $locale : app()->getLocale();
 
+        if (! preg_match('/^[A-Za-z0-9_-]+$/', $locale)) {
+            throw new \InvalidArgumentException("Invalid locale [{$locale}].");
+        }
+
+        $grammar = $this->getConnection()->getQueryGrammar();
+
         return $this
             ->morphToMany(self::getTagClassName(), 'taggable')
             ->select('*')
-            ->selectRaw("JSON_UNQUOTE(JSON_EXTRACT(name, '$.\"{$locale}\"')) as name_translated")
-            ->selectRaw("JSON_UNQUOTE(JSON_EXTRACT(slug, '$.\"{$locale}\"')) as slug_translated")
+            ->selectRaw($grammar->wrap("name->{$locale}").' as name_translated')
+            ->selectRaw($grammar->wrap("slug->{$locale}").' as slug_translated')
             ->ordered();
     }
 
@@ -70,7 +76,7 @@ trait HasTags
     public function scopeWithAllTags(
         Builder $query,
         array | ArrayAccess | Tag $tags,
-        string $type = null,
+        ?string $type = null,
     ): Builder {
         $tags = static::convertToTags($tags, $type);
 
@@ -86,7 +92,7 @@ trait HasTags
     public function scopeWithAnyTags(
         Builder $query,
         array | ArrayAccess | Tag $tags,
-        string $type = null,
+        ?string $type = null,
     ): Builder {
         $tags = static::convertToTags($tags, $type);
 
@@ -126,12 +132,12 @@ trait HasTags
         );
     }
 
-    public function tagsWithType(string $type = null): Collection
+    public function tagsWithType(?string $type = null): Collection
     {
         return $this->tags->filter(fn (Tag $tag) => $tag->type === $type);
     }
 
-    public function attachTags(array | ArrayAccess | Tag $tags, string $type = null): static
+    public function attachTags(array | ArrayAccess | Tag $tags, ?string $type = null): static
     {
         $className = static::getTagClassName();
 

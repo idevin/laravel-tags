@@ -1,7 +1,8 @@
 <?php
 
-namespace Spatie\Translatable\Test;
+namespace Spatie\Tags\Test;
 
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Tags\Test\TestCase;
 use Spatie\Tags\Test\TestClasses\TestModel;
 
@@ -16,7 +17,7 @@ class HasTagsTranslatedTest extends TestCase
         $this->testModel = TestModel::create(['name' => 'default']);
     }
 
-    /** @test */
+    #[Test]
     public function it_provides_models_with_tag_name_and_slug_already_translated()
     {
         $this->testModel->attachTag('My Tag');
@@ -28,7 +29,7 @@ class HasTagsTranslatedTest extends TestCase
         $this->assertEquals($translated['slug_translated'], $translated['slug'][$locale]);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_provide_models_with_tag_name_and_slug_translated_for_alternate_locales()
     {
         $this->testModel->attachTag('My Tag');

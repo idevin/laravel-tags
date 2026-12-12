@@ -21,7 +21,9 @@ class Tag extends Model implements Sortable
 
     public array $translatable = ['name', 'slug'];
 
-    public function scopeWithType(Builder $query, string $type = null): Builder
+    protected $fillable = ['name', 'slug', 'type', 'order_column'];
+
+    public function scopeWithType(Builder $query, ?string $type = null): Builder
     {
         if (is_null($type)) {
             return $query;
@@ -30,7 +32,7 @@ class Tag extends Model implements Sortable
         return $query->where('type', $type)->ordered();
     }
 
-    public function scopeContaining(Builder $query, string $name, $locale = null): Builder
+    public function scopeContaining(Builder $query, string $name, ?string $locale = null): Builder
     {
         $locale = $locale ?? app()->getLocale();
 
@@ -58,7 +60,7 @@ class Tag extends Model implements Sortable
         return static::withType($type)->get();
     }
 
-    public static function findFromString(string $name, string $type = null, string $locale = null)
+    public static function findFromString(string $name, ?string $type = null, ?string $locale = null)
     {
         $locale = $locale ?? app()->getLocale();
 
@@ -68,7 +70,7 @@ class Tag extends Model implements Sortable
             ->first();
     }
 
-    public static function findFromStringOfAnyType(string $name, string $locale = null)
+    public static function findFromStringOfAnyType(string $name, ?string $locale = null)
     {
         $locale = $locale ?? app()->getLocale();
 
@@ -77,7 +79,7 @@ class Tag extends Model implements Sortable
             ->first();
     }
 
-    protected static function findOrCreateFromString(string $name, string $type = null, string $locale = null)
+    protected static function findOrCreateFromString(string $name, ?string $type = null, ?string $locale = null)
     {
         $locale = $locale ?? app()->getLocale();
 
