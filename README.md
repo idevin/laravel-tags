@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/assets/readme-header.jpg" alt="laravel-tags header" width="100%"></p>
+
 # Add tags and taggable behaviour to a Laravel app
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/spatie/laravel-tags.svg?style=flat-square)](https://packagist.org/packages/spatie/laravel-tags)
