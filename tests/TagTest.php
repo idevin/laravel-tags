@@ -1,9 +1,9 @@
 <?php
 
-namespace Spatie\Translatable\Test;
+namespace Spatie\Tags\Test;
 
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Tags\Tag;
-use Spatie\Tags\Test\TestCase;
 
 class TagTest extends TestCase
 {
@@ -14,7 +14,7 @@ class TagTest extends TestCase
         $this->assertCount(0, Tag::all());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_create_a_tag()
     {
         $tag = Tag::findOrCreateFromString('string');
@@ -24,7 +24,7 @@ class TagTest extends TestCase
         $this->assertNull($tag->type);
     }
 
-    /** @test */
+    #[Test]
     public function it_creates_sortable_tags()
     {
         $tag = Tag::findOrCreateFromString('string');
@@ -34,7 +34,7 @@ class TagTest extends TestCase
         $this->assertSame(2, $tag->order_column);
     }
 
-    /** @test */
+    #[Test]
     public function it_automatically_generates_a_slug()
     {
         $tag = Tag::findOrCreateFromString('this is a tag');
@@ -42,7 +42,7 @@ class TagTest extends TestCase
         $this->assertSame('this-is-a-tag', $tag->slug);
     }
 
-    /** @test */
+    #[Test]
     public function it_uses_str_slug_if_config_slugger_value_is_empty()
     {
         config()->set('tags.slugger', null);
@@ -52,7 +52,7 @@ class TagTest extends TestCase
         $this->assertSame('this-is-a-tag', $tag->slug);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_use_a_custom_slugger()
     {
         config()->set('tags.slugger', 'strtoupper');
@@ -62,7 +62,7 @@ class TagTest extends TestCase
         $this->assertSame('THIS IS A TAG', $tag->slug);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_create_a_tag_with_a_type()
     {
         $tag = Tag::findOrCreate('string', 'myType');
@@ -70,7 +70,7 @@ class TagTest extends TestCase
         $this->assertSame('myType', $tag->type);
     }
 
-    /** @test */
+    #[Test]
     public function it_provides_a_scope_to_get_all_tags_with_a_specific_type()
     {
         Tag::findOrCreate('tagA', 'firstType');
@@ -82,7 +82,7 @@ class TagTest extends TestCase
         $this->assertEquals(['tagC', 'tagD'], Tag::withType('secondType')->pluck('name')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_provides_a_scope_to_get_all_tags_the_contain_a_certain_string()
     {
         Tag::findOrCreate('one');
@@ -98,7 +98,7 @@ class TagTest extends TestCase
         $this->assertEquals(['two'], Tag::containing('tw')->pluck('name')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_provides_a_method_to_get_all_tags_with_a_specific_type()
     {
         Tag::findOrCreate('tagA', 'firstType');
@@ -110,7 +110,7 @@ class TagTest extends TestCase
         $this->assertEquals(['tagC', 'tagD'], Tag::getWithType('secondType')->pluck('name')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_will_not_create_a_tag_if_the_tag_already_exists()
     {
         Tag::findOrCreate('string');
@@ -120,7 +120,7 @@ class TagTest extends TestCase
         $this->assertCount(1, Tag::all());
     }
 
-    /** @test */
+    #[Test]
     public function it_will_create_a_tag_if_a_tag_exists_with_the_same_name_but_a_different_type()
     {
         Tag::findOrCreate('string');
@@ -130,7 +130,7 @@ class TagTest extends TestCase
         $this->assertCount(2, Tag::all());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_create_tags_using_an_array()
     {
         Tag::findOrCreate(['tag1', 'tag2', 'tag3']);
@@ -138,7 +138,7 @@ class TagTest extends TestCase
         $this->assertCount(3, Tag::all());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_create_tags_using_a_collection()
     {
         Tag::findOrCreate(collect(['tag1', 'tag2', 'tag3']));
@@ -146,7 +146,7 @@ class TagTest extends TestCase
         $this->assertCount(3, Tag::all());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_store_translations()
     {
         $tag = Tag::findOrCreate('my tag');
@@ -172,7 +172,7 @@ class TagTest extends TestCase
         $this->assertEquals('string', $tag2->name);
     }
 
-    /** @test */
+    #[Test]
     public function its_name_can_be_changed_by_setting_its_name_property_to_a_new_value()
     {
         $tag = Tag::findOrCreate('my tag');
@@ -184,7 +184,7 @@ class TagTest extends TestCase
         $this->assertEquals('new name', $tag->name);
     }
 
-    /** @test */
+    #[Test]
     public function it_gets_all_tag_types()
     {
         Tag::findOrCreate('foo', 'type1');

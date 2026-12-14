@@ -1,0 +1,83 @@
+name: admin-app
+
+on:
+    push:
+        paths: ['admin/**', 'src/**', 'database/**', 'config/**', 'composer.json', 'deploy/**', 'scripts/**', '.github/workflows/admin-app.yml']
+    pull_request:
+        paths: ['admin/**', 'src/**', 'database/**', 'config/**', 'composer.json', 'deploy/**', 'scripts/**', '.github/workflows/admin-app.yml']
+    workflow_call:
+
+permissions:
+    contents: read
+
+defaults:
+    run:
+        working-directory: admin
+
+jobs:
+    backend:
+        name: Laravel API tests
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.4'
+                  extensions: dom, curl, mbstring, zip, pdo, sqlite, pdo_sqlite, bcmath, intl
+                  coverage: none
+
+            - name: Cache Composer packages
+              uses: actions/cache@v4
+              with:
+                  path: ~/.cache/composer
+                  key: composer-${{ hashFiles('admin/composer.lock') }}
+
+            - name: Install dependencies
+              run: composer install --prefer-dist --no-interaction --no-progress
+
+            - name: Audit PHP dependencies
+              run: composer audit
+
+            - name: Prepare environment
+              run: |
+                  cp .env.example .env
+                  php artisan key:generate
+
+            - name: Run tests
+              run: php artisan test
+
+    frontend:
+        name: React tests and build
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '24'
+                  cache: npm
+                  cache-dependency-path: admin/package-lock.json
+
+            - run: npm ci
+            - name: Audit npm dependencies
+              run: npm audit --audit-level=moderate
+            - run: npm run typecheck
+            - run: npm test
+            - run: npx vite build
+
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: admin-build
+                  path: admin/public/build
+                  retention-days: 7
+
+    shellcheck:
+        name: Shellcheck ops scripts
+        runs-on: ubuntu-latest
+        defaults:
+            run:
+                working-directory: .
+        steps:
+            - uses: actions/checkout@v4
+            - run: shellcheck -x deploy/scripts/*.sh scripts/*.sh

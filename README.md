@@ -94,7 +94,7 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 
 ## Requirements
 
-This package requires Laravel 8 or higher, PHP 8 or higher, and a database that supports `json` fields and MySQL compatible functions.
+This package requires Laravel 13, PHP 8.4 or higher, and a database that supports `json` fields (MySQL 8, MariaDB, PostgreSQL or SQLite).
 
 ## Installation
 
@@ -150,6 +150,72 @@ If you've found a bug regarding security please mail [freek@spatie.be](mailto:fr
 ### Changelog
 
 Please see [CHANGELOG](CHANGELOG.md) for more information what has changed recently.
+
+## Tagwell admin app
+
+The `admin/` folder holds **Tagwell**, a web admin for this package: a Laravel 13 JSON API plus a React 19 + TypeScript single-page app built with Vite. It requires the package from the repository root through a Composer path repository, so changes to `src/` show up immediately.
+
+Features:
+
+- Full CRUD for tags: translated names (EN/DE/FR by default, set `TAGS_LOCALES`), automatic slugs, types, `order_column`
+- Filter by type, search, card grid or list view, drag-and-drop reordering (`POST /api/tags/reorder`)
+- A demo `Post` model using `HasTags` to attach and detach tags
+- Dark red glassmorphism design with animated buttons and a faint Mandelbrot background that reacts to hovers and clicks (still when `prefers-reduced-motion` is set)
+- Cookie (Sanctum SPA) authentication with CSRF protection, login rate limiting, API throttling, form requests and API resources, security headers including a CSP
+
+### Run it locally
+
+```bash
+scripts/dev-start.sh   # installs missing dependencies, migrates + seeds SQLite, builds assets, serves on http://127.0.0.1:8077
+scripts/dev-stop.sh    # stops the background server
+```
+
+Set `PORT=...` to use another port. The local seeder creates `admin@example.com` / `password` and demo tags. For hot reload run `npm run dev` in `admin/` next to `php artisan serve`.
+
+### Tests
+
+```bash
+composer test                       # package (set DB_CONNECTION=sqlite DB_DATABASE=:memory: to skip MySQL)
+cd admin && php artisan test        # API feature and unit tests
+cd admin && npm test                # Vitest + Testing Library
+cd admin && npm run typecheck
+```
+
+## Deployment
+
+GitHub Actions:
+
+| Workflow | What it does |
+| --- | --- |
+| `run-tests.yml` | Package tests on PHP 8.4/8.5 with Laravel 13 (lowest and stable deps) against MySQL 8.4 and SQLite, plus `composer audit` |
+| `admin-app.yml` | Admin API tests, `composer audit`, `npm audit`, typecheck, Vitest, Vite build, shellcheck |
+| `deploy.yml` | On push to `main` (or manually): runs the admin checks, then rsyncs the repository with the built assets to the server and runs `deploy/scripts/deploy.sh` over SSH |
+
+The deploy job only runs when these repository secrets exist (Settings > Secrets and variables > Actions); without them it is skipped with a notice:
+
+| Secret | Required | Example |
+| --- | --- | --- |
+| `DEPLOY_HOST` | yes | `203.0.113.10` |
+| `DEPLOY_USER` | yes | `deploy` (owns `DEPLOY_PATH`, may run `sudo systemctl` for the app units) |
+| `DEPLOY_SSH_KEY` | yes | private key whose public key is in the user's `authorized_keys` |
+| `DEPLOY_PATH` | yes | `/var/www/laraveltags` |
+| `DEPLOY_PORT` | no | `22` |
+| `DEPLOY_KNOWN_HOSTS` | no | output of `ssh-keyscan -H host`; when empty the host key is scanned on each run |
+
+### Server setup
+
+```bash
+git clone https://github.com/idevin/laravel-tags /var/www/laraveltags
+cd /var/www/laraveltags
+cp deploy/config.env.example deploy/config.env      # domain, user, PHP version, TLS
+sudo deploy/scripts/install.sh --with-packages      # nginx, PHP-FPM pool, systemd units, .env
+sudoedit admin/.env                                 # database, APP_URL, SANCTUM_STATEFUL_DOMAINS, ADMIN_*
+sudo deploy/scripts/deploy.sh                       # composer, assets, migrations, caches
+sudo -u www-data php admin/artisan db:seed --force  # first administrator from ADMIN_EMAIL / ADMIN_PASSWORD
+sudo deploy/scripts/start.sh
+```
+
+Ops scripts in `deploy/scripts` (all idempotent and shellcheck-clean): `install.sh`, `deploy.sh`, `start.sh`, `stop.sh` (`--all` also stops nginx and PHP-FPM), `restart.sh`, `status.sh`. Templates: `deploy/systemd` (queue worker, scheduler service + timer), `deploy/nginx` (HTTP and HTTPS sites with security headers, gzip and static caching), `deploy/php-fpm/pool.conf`, and `admin/.env.production.example`.
 
 ## Contributing
 

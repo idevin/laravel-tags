@@ -1,0 +1,19 @@
+[Unit]
+Description=@APP_NAME@ queue worker
+After=network.target
+
+[Service]
+Type=simple
+User=@APP_USER@
+Group=@APP_GROUP@
+WorkingDirectory=@LARAVEL_DIR@
+ExecStart=@PHP_BIN@ @LARAVEL_DIR@/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

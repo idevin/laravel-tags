@@ -1,10 +1,10 @@
 <?php
 
-namespace Spatie\Translatable\Test;
+namespace Spatie\Tags\Test;
 
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Tags\Tag;
-use Spatie\Tags\Test\TestCase;
 use Spatie\Tags\Test\TestClasses\TestAnotherModel;
 use Spatie\Tags\Test\TestClasses\TestModel;
 
@@ -19,13 +19,13 @@ class HasTagsTest extends TestCase
         $this->testModel = TestModel::create(['name' => 'default']);
     }
 
-    /** @test */
+    #[Test]
     public function it_provides_a_tags_relation()
     {
         $this->assertInstanceOf(MorphToMany::class, $this->testModel->tags());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_attach_a_tag()
     {
         $this->testModel->attachTag('tagName');
@@ -46,7 +46,7 @@ class HasTagsTest extends TestCase
         $this->assertEquals(['testType'], $this->testModel->tags->pluck('type')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_attach_a_tag_multiple_times_without_creating_duplicate_entries()
     {
         $this->testModel->attachTag('tagName');
@@ -55,7 +55,7 @@ class HasTagsTest extends TestCase
         $this->assertCount(1, $this->testModel->tags);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_use_a_tag_model_when_attaching_a_tag()
     {
         $tag = Tag::findOrCreate('tagName');
@@ -65,7 +65,7 @@ class HasTagsTest extends TestCase
         $this->assertEquals(['tagName'], $this->testModel->tags->pluck('name')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_attach_a_tag_inside_a_static_create_method()
     {
         $testModel = TestModel::create([
@@ -76,7 +76,7 @@ class HasTagsTest extends TestCase
         $this->assertCount(2, $testModel->tags);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_attach_a_tag_via_the_tags_mutator()
     {
         $this->testModel->tags = ['tag1'];
@@ -84,7 +84,7 @@ class HasTagsTest extends TestCase
         $this->assertCount(1, $this->testModel->tags);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_attach_multiple_tags_via_the_tags_mutator()
     {
         $this->testModel->tags = ['tag1', 'tag2'];
@@ -92,7 +92,7 @@ class HasTagsTest extends TestCase
         $this->assertCount(2, $this->testModel->tags);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_override_tags_via_the_tags_mutator()
     {
         $this->testModel->tags = ['tag1', 'tag2'];
@@ -101,7 +101,7 @@ class HasTagsTest extends TestCase
         $this->assertCount(3, $this->testModel->tags);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_attach_multiple_tags()
     {
         $this->testModel->attachTags(['test1', 'test2']);
@@ -109,7 +109,7 @@ class HasTagsTest extends TestCase
         $this->assertCount(2, $this->testModel->tags);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_attach_multiple_tags_with_a_type()
     {
         $this->testModel->attachTags(['test1', 'test2'], 'testType');
@@ -117,7 +117,7 @@ class HasTagsTest extends TestCase
         $this->assertCount(2, $this->testModel->tags->where('type', '=', 'testType')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_attach_a_existing_tag()
     {
         $this->testModel->attachTag(Tag::findOrCreate('test'));
@@ -125,7 +125,7 @@ class HasTagsTest extends TestCase
         $this->assertCount(1, $this->testModel->tags);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_detach_a_tag()
     {
         $this->testModel->attachTags(['test1', 'test2', 'test3']);
@@ -135,7 +135,7 @@ class HasTagsTest extends TestCase
         $this->assertEquals(['test1', 'test3'], $this->testModel->tags->pluck('name')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_detach_a_tag_with_a_type()
     {
         $this->testModel->attachTags(['test1', 'test2'], 'testType');
@@ -145,7 +145,7 @@ class HasTagsTest extends TestCase
         $this->assertEquals(['test1'], $this->testModel->tags->pluck('name')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_detach_a_tag_with_a_type_and_not_affect_a_tag_without_a_type()
     {
         $this->testModel->attachTag('test1', 'testType');
@@ -159,7 +159,7 @@ class HasTagsTest extends TestCase
         $this->assertNull($this->testModel->tags->where('name', '=', 'test1')->first()->type);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_detach_a_tag_with_a_type_while_leaving_another_of_a_different_type()
     {
         $this->testModel->attachTag('test1', 'testType');
@@ -173,7 +173,7 @@ class HasTagsTest extends TestCase
         $this->assertEquals('otherType', $this->testModel->tags->where('name', '=', 'test1')->first()->type);
     }
 
-    /** @test */
+    #[Test]
     public function it_can_detach_multiple_tags()
     {
         $this->testModel->attachTags(['test1', 'test2', 'test3']);
@@ -183,7 +183,7 @@ class HasTagsTest extends TestCase
         $this->assertEquals(['test2'], $this->testModel->tags->pluck('name')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_get_all_attached_tags_of_a_certain_type()
     {
         $this->testModel->tags()->attach(Tag::findOrCreate('test', 'type1'));
@@ -195,7 +195,7 @@ class HasTagsTest extends TestCase
         $this->assertEquals('type2', $tagsOfType2->first()->type);
     }
 
-    /** @test */
+    #[Test]
     public function it_provides_as_scope_to_get_all_models_that_have_any_of_the_given_tags_2()
     {
         TestModel::create([
@@ -218,7 +218,7 @@ class HasTagsTest extends TestCase
         $this->assertEquals(['model2', 'model3'], $testModels->pluck('name')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_provides_a_scope_to_get_all_models_that_have_any_of_the_given_tag_instances()
     {
         $tag = Tag::findOrCreate('tagA', 'typeA');
@@ -232,7 +232,7 @@ class HasTagsTest extends TestCase
         $this->assertEquals(['model1'], $testModels->pluck('name')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_sync_a_single_tag()
     {
         $this->testModel->attachTags(['tag1', 'tag2', 'tag3']);
@@ -242,7 +242,7 @@ class HasTagsTest extends TestCase
         $this->assertEquals(['tag3'], $this->testModel->tags->pluck('name')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_sync_multiple_tags()
     {
         $this->testModel->attachTags(['tag1', 'tag2', 'tag3']);
@@ -252,7 +252,7 @@ class HasTagsTest extends TestCase
         $this->assertEquals(['tag3', 'tag4'], $this->testModel->tags->pluck('name')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_sync_tags_with_different_types()
     {
         $this->testModel->syncTagsWithType(['tagA1', 'tagA2', 'tagA3'], 'typeA');
@@ -265,7 +265,7 @@ class HasTagsTest extends TestCase
         $this->assertEquals(['tagB1', 'tagB2'], $tagsOfTypeB->pluck('name')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_sync_same_tag_type_with_different_models_with_same_foreign_id()
     {
         $this->testModel->syncTagsWithType(['tagA1', 'tagA2', 'tagA3'], 'typeA');
@@ -282,7 +282,7 @@ class HasTagsTest extends TestCase
         $this->assertEquals(['tagA1'], $testAnotherModelTagsOfTypeA->pluck('name')->toArray());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_detach_tags_on_model_delete()
     {
         $this->testModel->attachTag('tagDeletable');
@@ -292,13 +292,13 @@ class HasTagsTest extends TestCase
         $this->assertEquals(0, $this->testModel->tags()->get()->count());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_delete_models_without_tags()
     {
         $this->assertTrue($this->testModel->delete());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_sync_tags_with_same_name()
     {
         $this->testModel->syncTagsWithType(['tagA1', 'tagA1'], 'typeA');

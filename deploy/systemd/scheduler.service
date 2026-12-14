@@ -1,0 +1,13 @@
+[Unit]
+Description=@APP_NAME@ Laravel scheduler run
+
+[Service]
+Type=oneshot
+User=@APP_USER@
+Group=@APP_GROUP@
+WorkingDirectory=@LARAVEL_DIR@
+ExecStart=@PHP_BIN@ @LARAVEL_DIR@/artisan schedule:run --no-interaction
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true

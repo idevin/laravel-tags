@@ -1,8 +1,8 @@
 <?php
 
-namespace Spatie\Translatable\Test;
+namespace Spatie\Tags\Test;
 
-use Spatie\Tags\Test\TestCase;
+use PHPUnit\Framework\Attributes\Test;
 use Spatie\Tags\Test\TestClasses\TestCustomTagModel;
 
 class CustomTranslatableAttrsTest extends TestCase
@@ -14,7 +14,7 @@ class CustomTranslatableAttrsTest extends TestCase
         $this->assertCount(0, TestCustomTagModel::all());
     }
 
-    /** @test */
+    #[Test]
     public function it_can_translate_other_attributes()
     {
         $tag = TestCustomTagModel::findOrCreateFromString('string');

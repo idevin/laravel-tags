@@ -2,53 +2,70 @@ name: run-tests
 
 on:
     push:
+        paths-ignore: ['admin/**', 'deploy/**', 'scripts/**', '*.md']
     pull_request:
+        paths-ignore: ['admin/**', 'deploy/**', 'scripts/**', '*.md']
+
+permissions:
+    contents: read
 
 jobs:
     test:
         runs-on: ${{ matrix.os }}
         strategy:
+            fail-fast: false
             matrix:
-                php: [8.0, 8.1]
-                laravel: [8.*]
+                php: ['8.4', '8.5']
+                laravel: ['13.*']
                 dependency-version: [prefer-lowest, prefer-stable]
                 os: [ubuntu-latest]
                 include:
-                    - laravel: 8.*
-                      testbench: 6.*
+                    - laravel: '13.*'
+                      testbench: '11.*'
 
         name: P${{ matrix.php }} - L${{ matrix.laravel }} - ${{ matrix.dependency-version }} - ${{ matrix.os }}
 
         services:
             mysql:
-                image: mysql:5.7
+                image: mysql:8.4
                 env:
                     MYSQL_ALLOW_EMPTY_PASSWORD: yes
                     MYSQL_DATABASE: laravel_tags
                 ports:
                     - 3306
-                options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+                options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@v2
+              uses: actions/checkout@v4
 
             - name: Setup PHP
               uses: shivammathur/setup-php@v2
               with:
                   php-version: ${{ matrix.php }}
-                  extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, mysql, mysqli, pdo_mysql, bcmath, soap, intl, gd, exif, iconv, imagick
+                  extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, pdo_mysql, bcmath, intl, iconv
                   coverage: none
 
-            - name: Setup Problem Matches
+            - name: Setup problem matchers
               run: |
                   echo "::add-matcher::${{ runner.tool_cache }}/php.json"
                   echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
 
             - name: Install dependencies
-              run: composer update --${{ matrix.dependency-version }} --prefer-dist --no-interaction
+              run: |
+                  composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
+                  composer update --${{ matrix.dependency-version }} --prefer-dist --no-interaction
 
-            - name: Execute tests
+            - name: Audit dependencies
+              run: composer audit
+
+            - name: Execute tests (MySQL)
               run: vendor/bin/phpunit
               env:
                   DB_PORT: ${{ job.services.mysql.ports[3306] }}
+
+            - name: Execute tests (SQLite)
+              run: vendor/bin/phpunit
+              env:
+                  DB_CONNECTION: sqlite
+                  DB_DATABASE: ':memory:'
